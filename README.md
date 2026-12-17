@@ -1,4 +1,10 @@
-# Inventário de APIs do município — Porto Alegre
+# busca-biblioteca — branch `generalizada` (escopo configurável)
+
+Versão generalizada da abordagem do Inventário de APIs do município: a
+lógica de busca é a mesma, mas o **escopo/assunto é configurável** em
+`config.json`, para buscar referências sobre qualquer outro tema sem
+editar o código. A versão da abordagem atual (APIs do município) fica na
+branch `main`.
 
 Projeto de catalogação dos serviços de API da Prefeitura Municipal de Porto
 Alegre (PMPA), para numerar quantas APIs a Procempa fornece para a Prefeitura,
@@ -14,9 +20,15 @@ nunca testados. Detalhes em `CONTEXTO.md`.
 - `CONTEXTO.md` — objetivo, escopo, diretrizes de ética/segurança/LGPD/penal,
   método, abordagem sistemática da biblioteca de referências, limitações e
   roadmap (Python para atualizar o inventário é a última etapa).
-- `buscar_referencias.py` — código Python (só biblioteca padrão) que consulta
-  as APIs públicas do Crossref e do OpenAlex por termos multilíngues de
-  inventário/descoberta/segurança de APIs e gera `referencias.csv`.
+- `config.json` — **onde mudar o escopo**: `tema`, `termos` (multilíngues),
+  `fontes` (`crossref`/`openalex`), `limite_por_termo_fonte`, `saida`,
+  `pausa_segundos`, `user_agent`. Vem preenchido com o assunto atual
+  (inventário de APIs); troque os valores para outro assunto.
+- `config.exemplo-outro-assunto.json` — exemplo pronto de outro tema
+  (dados abertos municipais), para copiar e adaptar.
+- `buscar_referencias.py` — lógica (só biblioteca padrão): lê o config,
+  consulta Crossref/OpenAlex e gera o CSV. Não precisa editar para trocar
+  de assunto.
 - `referencias.csv` — tabela de referências gerada: número, título, ano,
   objetivo (resumo do abstract), fonte, link e idioma. Só metadados e links;
   nenhum PDF protegido é baixado.
@@ -29,15 +41,24 @@ Requer Python 3.9+ (sem dependências externas).
 # testes unitários
 python3 buscar_referencias.py --testes
 
-# coleta completa (12 termos multilíngues, 10 resultados por termo/fonte)
+# coleta do assunto configurado em config.json
 python3 buscar_referencias.py
 
-# coleta curta, para conferir
-python3 buscar_referencias.py --limite 3
+# outro assunto: copie o exemplo, edite tema/termos/saida e rode
+cp config.exemplo-outro-assunto.json config-meu-tema.json
+python3 buscar_referencias.py --config config-meu-tema.json
 
-# termos próprios
-python3 buscar_referencias.py --termos "API inventory" "shadow API"
+# sobrescrever pontualmente sem mexer no config
+python3 buscar_referencias.py --limite 3 --termos "open data" "dados abertos"
 ```
+
+### Como trocar de assunto (passo a passo)
+
+1. Abra `config.json` (ou copie `config.exemplo-outro-assunto.json`).
+2. Mude `tema` (descrição), `termos` (lista multilíngue do novo assunto),
+   `saida` (nome do CSV) e, se quiser, `fontes`/`limite_por_termo_fonte`.
+3. Rode `python3 buscar_referencias.py` (ou com `--config <arquivo>`).
+   Nenhuma linha de `buscar_referencias.py` precisa mudar.
 
 A coleta respeita rate limit (pausa de 1 segundo entre requisições,
 User-Agent identificado) e registra o andamento em `buscar-referencias.log`.

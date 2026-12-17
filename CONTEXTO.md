@@ -132,3 +132,17 @@ metadados nessas fontes e gera/atualiza `referencias.csv`.
 - Títulos de gráficos/painéis: frase descritiva, nunca interpretativa.
 - Estatísticas ordenadas pelo maior número primeiro.
 - Comunicação em português, direta.
+
+
+## Branch `generalizada` — escopo configurável
+
+Esta branch generaliza a abordagem: o assunto da busca bibliográfica não
+fica mais embutido no código. **Onde mudar:** `config.json`, nos campos
+`tema`, `termos` (multilíngues), `fontes`, `limite_por_termo_fonte`,
+`saida`, `pausa_segundos` e `user_agent`. Exemplo de outro assunto em
+`config.exemplo-outro-assunto.json`; uso com
+`python3 buscar_referencias.py --config <arquivo>`. A branch `main` guarda
+a versão da abordagem atual (Inventário de APIs do município, termos e
+contexto atuais). As diretrizes de ética/segurança/LGPD/penal deste
+documento valem para qualquer assunto buscado: só metadados e links de
+fontes públicas, sem baixar PDFs protegidos, respeitando rate limit.
